@@ -9,7 +9,7 @@
 # ("idle", "recording", "transcribing") to this file whenever it changes.
 # Required for `voxtype record toggle` and `voxtype status` commands.
 state_file = "auto"
-engine = "whisper"
+engine = "parakeet"
 
 [hotkey]
 enabled = false
@@ -32,16 +32,17 @@ duck_media = true
 duck_media_volume_percent = 20
 pause_media = false
 duck_media_fade_ms = 150
+keep_failed_recordings = true
 
 [audio.feedback]
 # Enable audio feedback sounds (beeps when recording starts/stops)
 enabled = true
 #
 # Sound theme: "default", "subtle", "mechanical", or path to custom theme directory
-theme = "subtle"
+theme = "/home/matheus/.config/voxtype/sounds/hex/soft"
 #
 # Volume level (0.0 to 1.0)
-volume = 0.8999999761581421
+volume = 0.3
 
 [whisper]
 # Transcription backend: "local" or "remote"
@@ -180,6 +181,12 @@ source = "mic"
 
 [history]
 enabled = true
+
+[parakeet]
+model = "parakeet-ultra-Q8_0.gguf"
+gguf_backend = "vulkan"
+on_demand_loading = false
+streaming = false
 
 # [text]
 # Text processing options (word replacements, spoken punctuation)

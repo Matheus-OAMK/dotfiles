@@ -171,8 +171,7 @@ hl.layer_rule({
 
 hl.window_rule({
 	match = {
-		class = "org\\.quickshell",
-		title = "Web App Installer",
+		class = "^org\\.fiddlershell$",
 	},
 	float = true,
 	center = true,
