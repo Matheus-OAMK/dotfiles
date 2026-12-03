@@ -34,13 +34,8 @@ local function grep_cword(cwd)
 	require("fff").live_grep_under_cursor({ cwd = cwd, base_path = cwd, prompt = directory_prompt(cwd) })
 end
 
--- Like snacks' ctrl-t: open the selected entries (or the current one) in Trouble.
--- fff has no Trouble action, so this reads fff's picker state (not public API)
-local function open_in_trouble()
-	local picker = require("fff.picker_ui.picker_ui")
-	local state = picker.state
-	local to_abs = require("fff.utils").canonicalize_fff_path
-
+-- fff has no Trouble or system-open action, so this reads fff's picker state (not public API)
+local function selected_entries(state)
 	local entries = {}
 	if state.mode == "grep" then
 		for _, item in pairs(state.selected_items) do
@@ -51,13 +46,20 @@ local function open_in_trouble()
 			entries[#entries + 1] = { relative_path = relative_path }
 		end
 	end
-	if #entries == 0 then
+	if #entries == 0 and state.filtered_items[state.cursor] then
 		entries = { state.filtered_items[state.cursor] }
 	end
+	return entries
+end
+
+-- Like snacks' ctrl-t: open the selected entries (or the current one) in Trouble.
+local function open_in_trouble()
+	local picker = require("fff.picker_ui.picker_ui")
+	local to_abs = require("fff.utils").canonicalize_fff_path
 
 	local qf_list = {}
-	for _, item in ipairs(entries) do
-		local filename = to_abs(item.relative_path)
+	for _, item in ipairs(selected_entries(picker.state)) do
+		local filename = item.relative_path and to_abs(item.relative_path)
 		if filename then
 			qf_list[#qf_list + 1] = {
 				filename = filename,
@@ -75,6 +77,101 @@ local function open_in_trouble()
 		vim.fn.setqflist(qf_list)
 		vim.cmd("Trouble qflist open")
 	end
+end
+
+local function selected_paths(picker)
+	local to_abs = require("fff.utils").canonicalize_fff_path
+	local paths, seen = {}, {}
+	for _, item in ipairs(selected_entries(picker.state)) do
+		local path = item.relative_path and to_abs(item.relative_path)
+		if path and not seen[path] then
+			seen[path] = true
+			paths[#paths + 1] = path
+		end
+	end
+	return paths
+end
+
+-- Like snacks explorer's `o`: open the selected file(s) (or current item) with the system handler.
+local function open_with_system()
+	local picker = require("fff.picker_ui.picker_ui")
+	local paths = selected_paths(picker)
+	if #paths == 0 then
+		return
+	end
+
+	vim.cmd("stopinsert")
+	picker.close()
+
+	for _, path in ipairs(paths) do
+		local _, err = vim.ui.open(path)
+		if err then
+			vim.notify("Failed to open `" .. path .. "`:\n" .. err, vim.log.levels.ERROR)
+		end
+	end
+end
+
+-- Reveal the selected file(s) (or current item) in the system file manager without hardcoding one.
+-- Uses FreeDesktop FileManager1 over D-Bus (opens the default file manager with the file(s) highlighted)
+-- and falls back to opening the parent directory via vim.ui.open.
+local function reveal_in_file_manager()
+	local picker = require("fff.picker_ui.picker_ui")
+	local paths = selected_paths(picker)
+	if #paths == 0 then
+		return
+	end
+
+	vim.cmd("stopinsert")
+	picker.close()
+
+	local function open_parent_dir()
+		local dir = vim.fs.dirname(paths[1])
+		local _, err = vim.ui.open(dir)
+		if err then
+			vim.notify("Failed to open `" .. dir .. "`:\n" .. err, vim.log.levels.ERROR)
+		end
+	end
+
+	if vim.fn.executable("gdbus") == 1 then
+		local uris = vim.tbl_map(function(path)
+			return "'" .. vim.uri_from_fname(path):gsub("'", "%%27") .. "'"
+		end, paths)
+		vim.system({
+			"gdbus",
+			"call",
+			"--session",
+			"--dest",
+			"org.freedesktop.FileManager1",
+			"--object-path",
+			"/org/freedesktop/FileManager1",
+			"--method",
+			"org.freedesktop.FileManager1.ShowItems",
+			"[" .. table.concat(uris, ", ") .. "]",
+			"",
+		}, {}, function(res)
+			if res.code ~= 0 then
+				vim.schedule(open_parent_dir)
+			end
+		end)
+	else
+		open_parent_dir()
+	end
+end
+
+-- Like snacks explorer's `y`: copy the selected file path(s) (or current item) to the system clipboard.
+local function copy_path()
+	local picker = require("fff.picker_ui.picker_ui")
+	local paths = selected_paths(picker)
+	if #paths == 0 then
+		return
+	end
+
+	vim.fn.setreg("+", table.concat(paths, "\n"), "c")
+	vim.cmd("stopinsert")
+	picker.close()
+
+	local msg = #paths == 1 and ("Copied: " .. paths[1]) or ("Copied " .. #paths .. " paths")
+	vim.notify(msg, vim.log.levels.INFO)
 end
 
 return {
@@ -100,6 +197,12 @@ return {
 					end
 					vim.b[buf].fff_ui_setup = true
 					vim.keymap.set("n", "<C-t>", open_in_trouble, { buffer = buf })
+					vim.keymap.set("n", "<C-o>", open_with_system, { buffer = buf })
+					vim.keymap.set("n", "o", open_with_system, { buffer = buf })
+					vim.keymap.set("n", "<C-S-o>", reveal_in_file_manager, { buffer = buf })
+					vim.keymap.set("n", "O", reveal_in_file_manager, { buffer = buf })
+					vim.keymap.set("n", "<C-y>", copy_path, { buffer = buf })
+					vim.keymap.set("n", "y", copy_path, { buffer = buf })
 					if vim.bo[buf].filetype ~= "fff_input" then
 						return
 					end
@@ -140,6 +243,9 @@ return {
 			prompt_position = "top",
 			title_position = "center",
 			filename_position = "center",
+			flex = {
+				wrap = "bottom",
+			},
 		},
 		preview = {
 			line_numbers = true,
@@ -147,9 +253,16 @@ return {
 		git = {
 			status_text_color = true, -- color filenames by git status, not just the sign column
 		},
+		keymaps = {
+			move_up = { "<Up>", "<C-p>", "<C-k>" },
+			move_down = { "<Down>", "<C-n>", "<C-j>" },
+		},
 		mappings = {
 			i = {
 				["<C-t>"] = open_in_trouble, -- replaces fff's open-in-tab, as in snacks
+				["<C-o>"] = open_with_system, -- system open, like snacks explorer's `o`
+				["<C-S-o>"] = reveal_in_file_manager, -- reveal in system file manager
+				["<C-y>"] = copy_path, -- copy path to clipboard, like snacks explorer's `y`
 			},
 		},
 	},
