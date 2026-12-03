@@ -142,7 +142,7 @@ hl.window_rule({
 })
 
 -- WARN: Why do we have this here? revisit
---  Opacity for windows
+-- Opacity for windows
 hl.window_rule({
 	match = {
 		fullscreen = false,
