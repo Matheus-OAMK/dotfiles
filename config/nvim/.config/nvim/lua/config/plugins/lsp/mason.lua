@@ -43,7 +43,7 @@ return {
 					"yamlls", -- YAML
 					"jsonls", -- JSON
 					"sqlls",
-					-- "rust_analyzer",
+					"rust_analyzer",
 					-- "pyright",
 					"basedpyright",
 					"prettierd", -- prettier formatter
@@ -59,7 +59,7 @@ return {
 			-- Load this last to setup lsp after installation
 			mason_lspconfig.setup({
 				automatic_enable = {
-					exclude = { "oxfmt" },
+					exclude = { "oxfmt", "rust_analyzer" }, -- rust_analyzer: handled by rustaceanvim
 				},
 			})
 		end,
