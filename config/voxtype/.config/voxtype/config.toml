@@ -44,6 +44,11 @@ theme = "/home/matheus/.config/voxtype/sounds/hex/soft"
 # Volume level (0.0 to 1.0)
 volume = 0.3
 
+[audio.dead_input]
+enabled = true
+window_ms = 5000
+threshold_dbfs = -100.0
+
 [whisper]
 # Transcription backend: "local" or "remote"
 # - local: Use whisper.cpp locally (default)
@@ -95,7 +100,10 @@ eager_processing = false
 # Primary output mode: "type" or "clipboard"
 # - type: Simulates keyboard input at cursor position (requires ydotool)
 # - clipboard: Copies text to clipboard (requires wl-copy)
-mode = "type"
+mode = "paste"
+
+# Send the paste shortcut through Hyprland's own dispatcher first, wtype if that fails
+driver_order = ["hyprland", "wtype"]
 
 # Fall back to clipboard if typing fails
 fallback_to_clipboard = true
@@ -184,7 +192,7 @@ enabled = true
 
 [parakeet]
 model = "parakeet-ultra-Q8_0.gguf"
-gguf_backend = "vulkan"
+gguf_backend = "auto"
 on_demand_loading = false
 streaming = false
 
