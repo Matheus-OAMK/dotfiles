@@ -25,7 +25,7 @@ device = "default"
 sample_rate = 16000
 
 # Maximum recording duration in seconds (safety limit)
-max_duration_secs = 120
+max_duration_secs = 240
 
 # Lower playback while recording (requires a newer Voxtype than 0.6.5)
 duck_media = true
