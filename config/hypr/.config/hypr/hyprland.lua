@@ -11,8 +11,18 @@ require("conf.general")
 require("conf.keybinds")
 require("conf.voxtype-submap")
 
--- Custom
-require("conf.custom-desktop")
+-- Per machine: conf/hosts/<hostname>.lua
+local hostname_file = io.open("/etc/hostname")
+local hostname = hostname_file and hostname_file:read("l") or ""
+if hostname_file then
+	hostname_file:close()
+end
+local config_home = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+local host_file = io.open(config_home .. "/hypr/conf/hosts/" .. hostname .. ".lua")
+if host_file then
+	host_file:close()
+	require("conf.hosts." .. hostname)
+end
 
 -- Ref https://wiki.hypr.land/Configuring/Variables/#misc
 -- DISABLE random wallpaper (not sure why these aren't defaults)
