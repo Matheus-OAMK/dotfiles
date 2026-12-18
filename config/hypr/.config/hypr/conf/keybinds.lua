@@ -59,7 +59,10 @@ hl.bind(
 ) -- OCR from screenshot
 
 -- Dictation
-hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd("voxtype record toggle"))
+hl.bind(
+	mainMod .. " + ALT + D",
+	hl.dsp.exec_cmd("/home/matheus/repos/projects/playground-dictation-backends/cli/target/release/fiddlershell dictation toggle")
+)
 
 -- Window management
 hl.bind(mainMod .. " + Q", hl.dsp.window.close()) -- Close window

@@ -177,6 +177,14 @@ hl.window_rule({
 	center = true,
 })
 
+hl.window_rule({
+	match = {
+		class = "^org\\.fiddlershell$",
+		title = "^(Settings|AI subscription usage)$",
+	},
+	size = { "monitor_w*0.4", "monitor_h*0.6" },
+})
+
 -- Quickshell logout menu
 hl.layer_rule({
 	match = { namespace = "^qs-logout$" },
