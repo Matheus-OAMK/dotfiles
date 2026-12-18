@@ -108,6 +108,7 @@ _comp_options+=(globdots)
 alias vi="nvim"
 alias vil="NVIM_APPNAME=nvim-lazy nvim"
 alias s="kitten ssh"
+alias yay="paru"
 
 # Function
 d() {
