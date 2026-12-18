@@ -124,9 +124,9 @@ fi
 
 alias cat='bat --paging=never'
 
-# --- FNM ---
-if command -v fnm >/dev/null 2>&1; then
-  eval "$(fnm env --use-on-cd --shell zsh)"
+# --- mise ---
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
 fi
 
 
