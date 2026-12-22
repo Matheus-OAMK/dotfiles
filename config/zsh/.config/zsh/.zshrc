@@ -137,3 +137,21 @@ eval "$(zoxide init zsh)"
 # --- Plugins ---
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh # Auto suggestions when typing commands (ghost text)
 source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh # Syntax highlighting for commands (must be sourced last)
+# >>> kache test runner >>>
+[ -n "${CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER-}" ] || CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER='kache test-runner'; export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER
+# <<< kache test runner <<<
+# >>> kache shell completions >>>
+if [[ -o interactive && -r '/home/matheus/.local/share/kache/completions/kache.zsh' ]]; then
+    if (( ! $+functions[compdef] )); then
+        autoload -Uz compinit
+        compinit
+    fi
+    source '/home/matheus/.local/share/kache/completions/kache.zsh'
+fi
+# <<< kache shell completions <<<
+# >>> kache compiler cache >>>
+case "$PATH" in
+    '/home/matheus/.local/lib/kache/shims'|'/home/matheus/.local/lib/kache/shims':*) ;;
+    *) export PATH='/home/matheus/.local/lib/kache/shims'${PATH:+:"$PATH"} ;;
+esac
+# <<< kache compiler cache <<<
