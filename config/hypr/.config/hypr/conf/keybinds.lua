@@ -61,7 +61,7 @@ hl.bind(
 -- Dictation
 hl.bind(
 	mainMod .. " + ALT + D",
-	hl.dsp.exec_cmd("/home/matheus/repos/projects/playground-dictation-backends/cli/target/release/fiddlershell dictation toggle")
+	hl.dsp.exec_cmd("hex dictation toggle")
 )
 
 -- Window management

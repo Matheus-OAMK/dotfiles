@@ -9,7 +9,6 @@ require("conf.animations")
 require("conf.input")
 require("conf.general")
 require("conf.keybinds")
-require("conf.voxtype-submap")
 
 -- Per machine: conf/hosts/<hostname>.lua
 local hostname_file = io.open("/etc/hostname")

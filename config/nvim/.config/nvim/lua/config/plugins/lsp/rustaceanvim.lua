@@ -45,7 +45,7 @@ return {
 						cargo = {
 							-- Own target dir: avoids blocking on terminal `cargo` locks
 							targetDir = true,
-							-- Deliberately NOT allFeatures: voxtype has mutually exclusive
+							-- Deliberately NOT allFeatures: some crates have mutually exclusive
 							-- / hardware-specific (cuda, onnx...) features.
 							buildScripts = { enable = true },
 						},

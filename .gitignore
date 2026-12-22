@@ -1,4 +1,1 @@
 config/tmux/.config/tmux/plugins/
-
-# voxtype writes a backup of its config
-config/voxtype/.config/voxtype/*.bak

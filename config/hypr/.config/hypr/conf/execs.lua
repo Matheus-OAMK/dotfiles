@@ -15,9 +15,6 @@ hl.on("hyprland.start", function()
 	-- Desktop shell
 	hl.exec_cmd("quickshell -c fiddlershell -d")
 
-	-- Voice dictation
-	hl.exec_cmd("voxtype daemon")
-
 	-- Auto delete trash 60 days old
 	hl.exec_cmd("trash-empty 60")
 
