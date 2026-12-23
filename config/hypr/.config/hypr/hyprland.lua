@@ -206,3 +206,9 @@ hl.layer_rule({
 	match = { namespace = "^qs-launcher$" },
 	animation = "popin 25%",
 })
+
+local bq_file = io.open(config_home .. "/hypr/bloodquick.lua")
+if bq_file then
+	bq_file:close()
+	require("bloodquick")
+end
