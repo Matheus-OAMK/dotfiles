@@ -5,8 +5,8 @@ ROOT_STOW_DIR := $(CURDIR)
 CONFIG_STOW_DIR := $(CURDIR)/config
 CONFIG_TARGET := $(HOME)
 PACKAGES := $(sort $(notdir $(patsubst %/,%,$(wildcard $(CONFIG_STOW_DIR)/*/))))
-NO_FOLD_PACKAGES := $(filter dropbox,$(PACKAGES))
-FOLD_PACKAGES := $(filter-out dropbox,$(PACKAGES))
+NO_FOLD_PACKAGES := $(filter dropbox hex,$(PACKAGES))
+FOLD_PACKAGES := $(filter-out dropbox hex,$(PACKAGES))
 ASSETS_TARGET := $(HOME)/Pictures
 
 .PHONY: help install uninstall check-all list-config config unconfig reconfig check-config assets unassets check-assets
